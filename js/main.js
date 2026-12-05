@@ -71,7 +71,6 @@
 
     document.getElementById("rsvp").hidden = false;
     document.getElementById("bouton-rsvp").hidden = false;
-    document.getElementById("rsvp-lien").href = url.href;
 
     if (connu(rsvp.dateLimite)) {
       const date = formaterDate(rsvp.dateLimite);
@@ -86,6 +85,284 @@
     iframe.loading = "lazy";
     iframe.referrerPolicy = "no-referrer";
     document.getElementById("rsvp-cadre").append(iframe);
+  }
+
+  // Crée un élément avec une classe et un texte (jamais de HTML injecté)
+  function creer(balise, classe, texte) {
+    const el = document.createElement(balise);
+    if (classe) el.className = classe;
+    if (texte != null) el.textContent = texte;
+    return el;
+  }
+
+  // Message « Les informations arrivent bientôt » dans une section vide
+  function aVenir(conteneur) {
+    if (connu(SITE.messageAVenir)) conteneur.append(creer("p", "a-venir", SITE.messageAVenir));
+  }
+
+  // "16:30" -> "16 h 30", "15:00" -> "15 h"
+  function formaterHeure(hhmm) {
+    const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm || "");
+    if (!m) return "";
+    return +m[1] + " h" + (m[2] === "00" ? "" : " " + m[2]);
+  }
+
+  // Programme jour par jour : une carte par jour, ses étapes en frise
+  function renderProgramme() {
+    const zone = document.getElementById("programme-contenu");
+    const jours = (SITE.programme || []).filter(function (j) { return j && connu(j.jour); });
+    if (!jours.length) return aVenir(zone);
+
+    const liste = creer("ol", "jours");
+    jours.forEach(function (j) {
+      const li = creer("li", "jour");
+      li.append(creer("h3", "jour-titre", j.jour));
+      if (connu(j.lieu)) li.append(creer("p", "jour-lieu", j.lieu));
+      const etapes = creer("ul", "frise");
+      (j.etapes || []).filter(function (e) { return e && connu(e.titre); }).forEach(function (e) {
+        const et = creer("li", "frise-etape");
+        const heure = formaterHeure(e.heure);
+        if (heure) {
+          const t = creer("time", "frise-heure", heure);
+          t.dateTime = e.heure;
+          et.append(t);
+        }
+        et.append(creer("span", "frise-titre", e.titre));
+        etapes.append(et);
+      });
+      li.append(etapes);
+      liste.append(li);
+    });
+    zone.append(liste);
+  }
+
+  // Lien seulement s'il est en https:// ou http://
+  function lienSur(url) {
+    try {
+      const u = new URL(url);
+      return u.protocol === "https:" || u.protocol === "http:" ? u.href : "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  // Lien externe ouvert dans un nouvel onglet
+  function lienExterne(url, texte, classe, label) {
+    const a = creer("a", classe || null, texte);
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    if (label) a.setAttribute("aria-label", label);
+    return a;
+  }
+
+  function renderLogement() {
+    const zone = document.getElementById("logement-contenu");
+    const liste = (SITE.hebergements || []).filter(function (h) { return h && connu(h.nom); });
+    if (!liste.length) return aVenir(zone);
+
+    // Un tableau : une ligne par hébergement (s'empile sur téléphone)
+    const table = creer("table", "logements");
+    table.append(creer("caption", "lecteur-ecran", "Hébergements autour du Mas Nouveau"));
+    const entete = creer("tr");
+    ["Hébergement", "Description", "Contact"].forEach(function (titre) {
+      const th = creer("th", null, titre);
+      th.scope = "col";
+      entete.append(th);
+    });
+    const tete = creer("thead");
+    tete.append(entete);
+    table.append(tete);
+    const corps = creer("tbody");
+
+    liste.forEach(function (h) {
+      const tr = creer("tr");
+
+      const nom = creer("th", "logement-nom");
+      nom.scope = "row";
+      nom.append(creer("span", "logement-titre", h.nom));
+      const infos = [h.lieu, h.distance].filter(connu).join(" · ");
+      if (infos) nom.append(creer("span", "logement-infos", infos));
+      if (connu(h.adresse)) nom.append(creer("address", "logement-adresse", h.adresse));
+      tr.append(nom);
+
+      tr.append(creer("td", "logement-description", connu(h.description) ? h.description : ""));
+
+      const contacts = creer("td", "logement-contacts");
+      (h.telephones || []).filter(connu).forEach(function (tel) {
+        const a = creer("a", null, tel);
+        a.href = "tel:" + tel.replace(/[^\d+]/g, "");
+        contacts.append(a);
+      });
+      if (connu(h.mail)) {
+        const a = creer("a", null, h.mail);
+        a.href = "mailto:" + h.mail;
+        contacts.append(a);
+      }
+      const site = connu(h.site) ? lienSur(h.site) : "";
+      if (site) contacts.append(lienExterne(site, "Site web", null, "Site web de " + h.nom + " (nouvel onglet)"));
+      const carte = connu(h.lienCarte) ? lienSur(h.lienCarte) : "";
+      if (carte) contacts.append(lienExterne(carte, "Itinéraire", null, "Itinéraire vers " + h.nom + " (nouvel onglet)"));
+      tr.append(contacts);
+
+      corps.append(tr);
+    });
+    table.append(corps);
+    zone.append(table);
+  }
+
+  function renderAcces() {
+    const zone = document.getElementById("acces-contenu");
+
+    // Un seul chemin : train, covoiturage… puis le lieu, puis le dessin
+    // du Mas Nouveau tout au bout
+    const rubriques = (SITE.acces || []).filter(function (r) { return r && connu(r.titre); });
+    const lieux = (SITE.lieux || []).filter(function (l) { return l && connu(l.nom); });
+    if (!rubriques.length && !lieux.length) return aVenir(zone);
+    const ul = creer("ul", "acces");
+
+    rubriques.forEach(function (r) {
+      const li = creer("li", "acces-rubrique bulle");
+      li.append(creer("h3", null, r.titre));
+      if (connu(r.texte)) li.append(creer("p", null, r.texte));
+      const url = connu(r.lien) ? lienSur(r.lien) : "";
+      if (url) {
+        const texte = connu(r.texteLien) ? r.texteLien : "Ouvrir le lien";
+        li.append(lienExterne(url, texte, "bouton", texte + " : " + r.titre + " (nouvel onglet)"));
+      }
+      ul.append(li);
+    });
+
+    // Adresse de chaque lieu, avec un bouton vers l'itinéraire
+    lieux.forEach(function (l) {
+      const bloc = creer("li", "lieu bulle");
+      bloc.append(creer("h3", null, l.nom));
+      if (connu(l.adresse)) {
+        const adr = creer("address", "lieu-adresse");
+        l.adresse.split("\n").forEach(function (ligne, i) {
+          if (i) adr.append(document.createElement("br"));
+          adr.append(ligne.trim());
+        });
+        bloc.append(adr);
+      }
+      if (connu(l.infos)) bloc.append(creer("p", null, l.infos));
+      const url = connu(l.lienCarte) ? lienSur(l.lienCarte) : "";
+      if (url) {
+        bloc.append(lienExterne(url, "Itinéraire", "bouton",
+          "Itinéraire vers " + l.nom + " dans Google Maps (nouvel onglet)"));
+      }
+      ul.append(bloc);
+    });
+
+    // Au bout du chemin : le dessin du Mas Nouveau
+    const fin = creer("li", "acces-dessin");
+    const img = creer("img", "vignette");
+    img.src = "img/accueil-mas-nouveau-dessin.webp";
+    img.width = 1600;
+    img.height = 406;
+    img.loading = "lazy";
+    img.alt = "Dessin du Mas Nouveau vu du ciel, avec ses toits de tuiles, sa terrasse et ses jardins";
+    fin.append(img);
+    ul.append(fin);
+
+    zone.append(ul);
+  }
+
+  // Petite flèche (vers le haut ou le bas) dessinée en SVG
+  function fleche(versLeBas) {
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 16 16");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    svg.setAttribute("class", "fleche");
+    const trait = document.createElementNS(ns, "path");
+    trait.setAttribute("d", versLeBas ? "M3 6l5 5 5-5" : "M3 10l5-5 5 5");
+    svg.append(trait);
+    return svg;
+  }
+
+  // En bas de chaque section : « Précédent · Menu · Suivant ».
+  // L'ordre et les noms viennent des boutons de l'accueil ; une section
+  // cachée (formulaire sans lien) est sautée.
+  function renderNavSections() {
+    const volets = Array.prototype.filter.call(
+      document.querySelectorAll(".volets a[href^='#']"),
+      function (a) { return !a.hidden; }
+    ).map(function (a) {
+      return { section: document.querySelector(a.getAttribute("href")), nom: a.textContent.trim() };
+    }).filter(function (v) { return v.section && !v.section.hidden; });
+
+    volets.forEach(function (v, i) {
+      const nav = creer("nav", "nav-section");
+      nav.setAttribute("aria-label", "Navigation entre les sections");
+
+      function lien(cible, texte, label, classe) {
+        const a = creer("a", "bouton " + classe);
+        a.href = "#" + cible;
+        if (label) a.setAttribute("aria-label", label);
+        a.append(texte);
+        return a;
+      }
+
+      const prec = volets[i - 1];
+      const suiv = volets[i + 1];
+      if (prec) {
+        const a = lien(prec.section.id, prec.nom, "Section précédente : " + prec.nom, "nav-prec");
+        a.prepend(fleche(false));
+        nav.append(a);
+      }
+      nav.append(lien("accueil", "Menu", null, "nav-menu"));
+      if (suiv) {
+        const a = lien(suiv.section.id, suiv.nom, "Section suivante : " + suiv.nom, "nav-suiv");
+        a.append(fleche(true));
+        nav.append(a);
+      }
+      v.section.append(nav);
+    });
+  }
+
+  // Volets : chaque bouton de l'accueil fait défiler jusqu'à sa section
+  // (défilement fluide en CSS), puis le contenu de la section « pousse »
+  // vers le haut en apparaissant. Les sections font aussi cette entrée
+  // la première fois qu'on les atteint en faisant défiler la page.
+  function animerVolets() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!("IntersectionObserver" in window)) return;
+
+    const contenus = document.querySelectorAll(".section .conteneur");
+    document.documentElement.classList.add("avec-entrees");
+
+    const observateur = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (entree) {
+        if (entree.isIntersecting) {
+          entree.target.classList.add("entre");
+          observateur.unobserve(entree.target);
+        }
+      });
+    }, { threshold: 0.15 });
+    contenus.forEach(function (c) { observateur.observe(c); });
+
+    // Rejoue l'entrée quand on clique un bouton, une fois le défilement fini
+    document.querySelectorAll('.volets a[href^="#"], .nav-section a[href^="#"]').forEach(function (bouton) {
+      bouton.addEventListener("click", function () {
+        const section = document.querySelector(bouton.getAttribute("href"));
+        const contenu = section && section.querySelector(".conteneur");
+        if (!contenu) return;
+        observateur.unobserve(contenu);
+        contenu.classList.remove("entre");
+
+        let fini = false;
+        function entrer() {
+          if (fini) return;
+          fini = true;
+          window.removeEventListener("scrollend", entrer);
+          contenu.classList.add("entre");
+        }
+        window.addEventListener("scrollend", entrer);
+        setTimeout(entrer, 900); // navigateurs sans l'événement « scrollend »
+      });
+    });
   }
 
   // Boutons : au survol (ou au focus clavier), le bord du remplissage ondule.
@@ -144,6 +421,11 @@
     return;
   }
   renderAccueil();
+  renderProgramme();
   renderRsvp();
+  renderLogement();
+  renderAcces();
+  renderNavSections();
   animerBoutons();
+  animerVolets();
 })();

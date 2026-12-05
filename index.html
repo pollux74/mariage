@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#FFFAF6">
+  <meta name="theme-color" content="#FFFFFF">
   <title>Elsa &amp; Arthur</title>
 
   <link rel="preload" href="fonts/fraunces-variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -19,12 +19,10 @@
 <body>
   <main>
     <section id="accueil" class="accueil" aria-labelledby="prenoms">
-      <img class="bandeau" src="img/accueil-mas-nouveau-dessin.webp"
-           width="1600" height="406"
-           alt="Dessin du Mas Nouveau vu du ciel, avec ses toits de tuiles, sa terrasse et ses jardins">
-
       <div class="accueil-contenu">
-        <!-- Encadré en trait fin, des prénoms jusqu'à la ville -->
+        <!-- Encadré en trait fin, des prénoms jusqu'à la ville,
+             avec une prairie de fleurs qui pousse au pied -->
+        <div class="cadre-fleuri">
         <div class="cadre">
           <!-- Rempli depuis js/data.js -->
           <h1 id="prenoms" class="prenoms"></h1>
@@ -33,8 +31,18 @@
           <p class="date-mariage" id="date-mariage" hidden></p>
           <p class="ville" id="ville" hidden></p>
         </div>
+        <!-- Décor : fleurs dessinées (scripts/generer-prairie.py) -->
+        <img class="prairie" src="img/prairie.svg" width="1200" height="320" alt="">
+        </div>
         <p class="message" id="message" hidden></p>
-        <a class="bouton" id="bouton-rsvp" href="#rsvp" hidden>Répondre à l’invitation</a>
+
+        <!-- Les 4 volets, dans l'ordre de la page -->
+        <nav class="volets" aria-label="Sections du site">
+          <a class="bouton vers-programme" href="#programme">Le programme</a>
+          <a class="bouton vers-rsvp" id="bouton-rsvp" href="#rsvp" hidden>Répondre à l’invitation</a>
+          <a class="bouton vers-logement" href="#se-loger">Se loger</a>
+          <a class="bouton vers-acces" href="#y-aller">Y aller</a>
+        </nav>
 
         <noscript>
           <p class="message">Ce site a besoin de JavaScript pour afficher les informations du mariage. Activez-le dans votre navigateur, puis rechargez la page.</p>
@@ -42,18 +50,38 @@
       </div>
     </section>
 
+    <!-- Programme de la journée : rempli depuis SITE.programme -->
+    <section id="programme" class="section section-programme" aria-labelledby="titre-programme">
+      <div class="conteneur conteneur-large">
+        <h2 id="titre-programme">Le programme</h2>
+        <div id="programme-contenu" class="pleine-largeur"></div>
+      </div>
+    </section>
+
     <!-- Confirmation de venue : affichée dès que rsvp.urlFormulaire est renseigné dans js/data.js -->
     <section id="rsvp" class="section section-rsvp" aria-labelledby="titre-rsvp" hidden>
       <div class="conteneur">
-        <p class="surtitre">Votre réponse</p>
-        <h2 id="titre-rsvp">Confirmer votre venue</h2>
+        <!-- Titre invisible à l'écran, mais lu par les lecteurs d'écran -->
+        <h2 id="titre-rsvp" class="lecteur-ecran">Confirmer votre venue</h2>
         <p class="date-limite" id="date-limite" hidden></p>
 
         <div class="rsvp-cadre" id="rsvp-cadre"></div>
+      </div>
+    </section>
 
-        <p class="rsvp-secours">
-          <a id="rsvp-lien" href="#" target="_blank" rel="noopener">Ouvrir le formulaire dans une nouvelle page</a>
-        </p>
+    <!-- Hébergements : remplis depuis SITE.hebergements -->
+    <section id="se-loger" class="section section-logement" aria-labelledby="titre-logement">
+      <div class="conteneur conteneur-large">
+        <h2 id="titre-logement">Se loger</h2>
+        <div id="logement-contenu" class="logement-liste"></div>
+      </div>
+    </section>
+
+    <!-- Accès : rempli depuis SITE.acces -->
+    <section id="y-aller" class="section section-acces" aria-labelledby="titre-acces">
+      <div class="conteneur">
+        <h2 id="titre-acces">Y aller</h2>
+        <div id="acces-contenu"></div>
       </div>
     </section>
   </main>

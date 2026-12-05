@@ -23,7 +23,7 @@
 :root {
   /* Palette validée */
   --c-peche:      #FFDAB9; /* vraie pêche (22/11/2026), remplace #FDD0BD trop rosé */
-  --c-abricot:    #FCD38C;
+  --c-abricot:    #F7A841; /* abricot franc depuis le 05/12/2026 (avant : #FCD38C, pastel) */
   --c-corail:     #F09367;
   --c-terracotta: #C98271;
   --c-olive:      #69662C;
@@ -33,10 +33,14 @@
   --c-creme:            #FFFAF6;
   --c-olive-profond:    #3A3818;
   --c-terracotta-fonce: #9A5A4A;
+  --c-blanc:            #FFFFFF; /* fond de l'accueil, texte des sections (05/12/2026) */
+  --c-sauge-fonce:      #5E6B47; /* fond du programme : blanc 5,7:1 */
+  --c-abricot-brule:    #B05E1C; /* fond du formulaire : blanc 4,7:1 */
+  --c-prune:            #6B3A5B; /* fond de « Se loger » (05/12/2026) : texte blanc 8,8:1 */
 
   /* Rôles : le reste du CSS n'utilise QUE ces variables-là */
   --fond:           var(--c-creme);
-  --fond-alt-1:     var(--c-peche); /* inutilisée pour l'instant (formulaire passé en abricot le 22/11) */
+  --fond-alt-1:     var(--c-peche);
   --fond-alt-2:     var(--c-sauge);
   --fond-highlight: var(--c-abricot);
   --texte:          var(--c-olive-profond);
@@ -48,6 +52,15 @@
   --lien:           var(--c-olive);
   --lien-survol:    var(--c-terracotta-fonce);
   --focus:          var(--c-corail);
+
+  /* Bandes de fond des volets (05/12/2026) */
+  --fond-accueil:   var(--c-blanc);
+  /* Fonds foncés et opaques, tout le texte en blanc (05/12/2026) */
+  --fond-programme: var(--c-sauge-fonce);
+  --fond-rsvp:      var(--c-abricot-brule);
+  --fond-logement:  var(--c-prune);
+  --fond-acces:     var(--c-terracotta-fonce);
+  --texte-clair:    var(--c-blanc);
 
   /* Typographie */
   --font-titre: "Fraunces", Georgia, "Times New Roman", serif;
@@ -123,25 +136,13 @@ p { margin: 0; max-width: 65ch; }
 /* ==================================================================
    Accueil
    ================================================================== */
-/* Bandeau photo en haut, puis le texte centré dans l'espace restant */
+/* Bande blanche plein écran : le cadre des prénoms, puis les 4 volets */
 .accueil {
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
   flex-direction: column;
-}
-
-/* Le dessin est très panoramique (1600 × 406) : sur téléphone, on lui
-   donne plus de hauteur et on recadre les côtés en gardant le mas au centre */
-.bandeau {
-  display: block;
-  width: 100%;
-  height: auto;
-  min-height: 35vh;
-  min-height: 35svh;
-  object-fit: cover;
-  object-position: 55% 50%;
-  mix-blend-mode: multiply; /* le fond crème du dessin prend la couleur de la page */
+  background: var(--fond-accueil);
 }
 
 .accueil-contenu {
@@ -151,7 +152,7 @@ p { margin: 0; max-width: 65ch; }
   align-items: center;
   justify-content: center;
   gap: var(--esp-3);
-  padding: var(--esp-5) var(--esp-2);
+  padding: var(--esp-3) var(--esp-2) var(--esp-4);
   text-align: center;
 }
 
@@ -167,6 +168,29 @@ p { margin: 0; max-width: 65ch; }
   border: 1px solid var(--accent-2);
   outline: 1px solid var(--accent-2);
   outline-offset: -7px;
+}
+
+/* Prairie de fleurs au pied du cadre : déborde en bas et sur les côtés,
+   plus haute aux extrémités, basse au centre (le texte reste dégagé) */
+.accueil { overflow-x: clip; }
+.cadre-fleuri {
+  position: relative;
+  width: 100%;
+  max-width: 36rem;
+  margin-bottom: var(--esp-4);
+}
+.prairie {
+  position: absolute;
+  left: 50%;
+  bottom: -2.5rem;
+  width: 140%; /* téléphone : fleurs plus grandes, les bords sortent de l'écran */
+  max-width: none;
+  height: auto;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .prairie { width: min(165%, 100vw); bottom: -3rem; }
 }
 
 .prenoms {
@@ -266,7 +290,46 @@ p { margin: 0; max-width: 65ch; }
   }
 }
 
-.accueil .bouton { margin-top: var(--esp-2); }
+/* Les 4 volets de l'accueil : empilés sur téléphone, 2 × 2 sur
+   tablette, sur une ligne sur grand écran */
+.volets {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--esp-2);
+  width: 100%;
+  max-width: 22rem;
+  margin-top: var(--esp-2);
+}
+.volets .bouton {
+  padding-inline: var(--esp-3);
+  font-size: var(--fs-petit);
+  letter-spacing: 0.14em;
+  text-align: center;
+}
+/* Au repos, les boutons sont transparents ; au survol, la vague monte
+   dans la couleur de leur section (texte crème sur l'olive) */
+.volets .bouton { transition: color 0.3s ease; }
+.volets .bouton::before { background: var(--bouton-fond); }
+.volets .bouton:hover,
+.volets .bouton:focus-visible { color: var(--texte-clair); }
+.volets .vers-programme { --bouton-fond: var(--fond-programme); }
+.volets .vers-rsvp      { --bouton-fond: var(--fond-rsvp); }
+.volets .vers-logement  { --bouton-fond: var(--fond-logement); }
+.volets .vers-acces     { --bouton-fond: var(--fond-acces); }
+
+@media (min-width: 720px) {
+  .volets {
+    grid-template-columns: 1fr 1fr;
+    max-width: 42rem;
+  }
+}
+@media (min-width: 1100px) {
+  .volets {
+    display: flex;
+    justify-content: center;
+    max-width: none;
+  }
+}
 
 /* ==================================================================
    Sections (communes)
@@ -277,9 +340,35 @@ html { scroll-behavior: smooth; }
   .bouton::before { transition: none; }
 }
 
+/* Entrée « push » : le contenu monte en apparaissant (main.js ajoute
+   .avec-entrees seulement si les animations sont permises) */
+.avec-entrees .section .conteneur {
+  opacity: 0;
+  transform: translateY(2.5rem);
+  transition: opacity 0.6s ease-out, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.avec-entrees .section .conteneur.entre {
+  opacity: 1;
+  transform: none;
+}
+
+/* Chaque section occupe au moins tout l'écran, contenu centré verticalement */
 .section {
+  color: var(--texte-clair);
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
   padding: var(--esp-5) var(--esp-2);
 }
+/* Le contenu reste centré, la barre de navigation descend tout en bas */
+.section > .conteneur { width: 100%; margin-block: auto; }
+/* Toutes les sections sont sur fond foncé : titres, liens et focus en blanc */
+.section h2,
+.section h3 { color: var(--texte-clair); }
+.section a { color: var(--texte-clair); text-underline-offset: 0.2em; }
+.section :focus-visible { outline-color: var(--texte-clair); }
 
 .conteneur {
   max-width: 42rem;
@@ -296,18 +385,304 @@ html { scroll-behavior: smooth; }
   font-weight: 500;
 }
 
+/* Texte d'attente tant qu'une section n'est pas renseignée */
+.a-venir { margin-top: var(--esp-2); }
+.pleine-largeur { width: 100%; }
+.texte { text-align: left; }
+
+/* ==================================================================
+   Le programme (bande sauge foncée)
+   ================================================================== */
+.section-programme { background: var(--fond-programme); --fond-section: var(--fond-programme); }
+
+/* Une carte par jour : empilées sur téléphone, côte à côte ensuite */
+.jours {
+  list-style: none;
+  margin: var(--esp-3) 0 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  gap: var(--esp-3);
+}
+@media (min-width: 768px) {
+  .jours { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+}
+/* Carte blanche, double trait fin terracotta comme le cadre de
+   l'accueil. Le texte y est foncé, pas blanc. */
+.jour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-1);
+  padding: var(--esp-4) var(--esp-3);
+  color: var(--texte);
+  background: var(--c-blanc);
+  border: 1px solid var(--accent-2);
+  outline: 1px solid var(--accent-2);
+  outline-offset: -7px;
+}
+.section .jour-titre { color: var(--titre); font-size: 1.5rem; font-weight: 500; }
+.jour-lieu {
+  font-size: var(--fs-petit);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+/* Trait corail sous la date (comme le séparateur de l'accueil) */
+.jour-lieu::after {
+  content: "";
+  display: block;
+  width: 4rem;
+  height: 2px;
+  margin: var(--esp-2) auto 0;
+  background: var(--accent);
+}
+.frise {
+  list-style: none;
+  margin: var(--esp-1) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-2);
+}
+.frise-etape {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* Trait fin terracotta entre deux horaires */
+.frise-etape + .frise-etape::before {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 1px;
+  margin-bottom: var(--esp-2);
+  background: var(--accent-2);
+}
+.frise-heure {
+  font-family: var(--font-titre);
+  font-optical-sizing: auto;
+  font-size: 1.375rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.frise-titre { font-size: 1.0625rem; }
+
+/* ==================================================================
+   Se loger (bande prune ; tableau des hébergements)
+   ================================================================== */
+.section-logement {
+  background: var(--fond-logement);
+  --fond-section: var(--fond-logement);
+}
+
+.conteneur-large { max-width: 64rem; }
+
+/* Vignette (au bout du chemin de « Y aller ») : le dessin recadré sur
+   le mas, dans un cadre blanc */
+.vignette {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  object-position: 52% 50%;
+  border: 6px solid var(--c-blanc);
+  border-radius: var(--rayon-petit);
+}
+
+/* Tableau des hébergements : filets fins, double trait en haut et en
+   bas (comme le cadre de l'accueil), une ligne par lieu */
+.logement-liste { width: 100%; }
+.logements {
+  width: 100%;
+  margin-top: var(--esp-4);
+  border-collapse: collapse;
+  border-block: 3px double var(--texte-clair);
+  text-align: left;
+  color: var(--texte-clair);
+}
+.logements thead th {
+  padding: var(--esp-2) var(--esp-2) var(--esp-1);
+  font-size: var(--fs-petit);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--texte-clair);
+}
+.logements tbody tr + tr { border-top: 1px solid rgb(255 255 255 / 0.35); }
+.logements tbody th,
+.logements td {
+  padding: var(--esp-2);
+  vertical-align: top;
+  font-weight: 400;
+}
+.logement-nom > * { display: block; }
+.logement-titre {
+  font-family: var(--font-titre);
+  font-optical-sizing: auto;
+  font-size: var(--fs-h3);
+  font-weight: 600;
+  line-height: var(--lh-titre);
+  margin-bottom: 0.25rem;
+}
+.logement-infos {
+  font-size: var(--fs-petit);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.logement-adresse {
+  font-style: normal; /* <address> est en italique par défaut : jamais d'italique */
+}
+/* Téléphones, mail, site : une ligne chacun, cibles tactiles de 44 px */
+.logement-contacts a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  width: fit-content;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Téléphone : chaque ligne du tableau devient un bloc empilé */
+@media (max-width: 767px) {
+  .logements thead { display: none; }
+  .logements,
+  .logements tbody,
+  .logements tr,
+  .logements tbody th,
+  .logements td { display: block; }
+  .logements tbody th { padding: var(--esp-2) 0 var(--esp-1); }
+  .logements td { padding: 0 0 var(--esp-1); }
+  .logements td:empty { display: none; }
+  .logements tr { padding-bottom: var(--esp-1); }
+}
+/* Ordinateur : colonnes Hébergement / Description / Contact */
+@media (min-width: 768px) {
+  .logements tbody th { width: 32%; }
+  .logements .logement-contacts { width: 34%; }
+  .logements .logement-contacts a { min-height: 2rem; }
+}
+
+/* ==================================================================
+   Y aller (bande terracotta foncé)
+   ================================================================== */
+.section-acces { background: var(--fond-acces); --fond-section: var(--fond-acces); }
+
+/* Train, covoiturage, puis le lieu : des bulles crème reliées par un
+   petit chemin en pointillés blancs, qui finit sur le dessin du mas */
+.lieu,
+.acces-rubrique {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-2);
+}
+.bulle {
+  position: relative;
+  width: 100%;
+  max-width: 28rem;
+  margin-inline: auto;
+  padding: var(--esp-3);
+  color: var(--texte);
+  background: var(--c-creme);
+  border-radius: 1.5rem;
+}
+/* Encadré discret : trait fin terracotta à l'intérieur de la bulle */
+.bulle::after {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid var(--accent-2);
+  border-radius: calc(1.5rem - 6px);
+  pointer-events: none;
+}
+.section .bulle h3 { color: var(--titre); font-size: var(--fs-h3); font-weight: 600; }
+.section .bulle :focus-visible { outline-color: var(--c-olive-profond); }
+
+/* Boutons dans les bulles : contour foncé, remplissage terracotta au survol */
+.section .bulle .bouton { border-color: var(--texte); color: var(--texte); }
+.section .bulle .bouton::before { background: var(--fond-acces); }
+.section .bulle .bouton:hover,
+.section .bulle .bouton:focus-visible { color: var(--texte-clair); }
+
+.acces {
+  list-style: none;
+  margin: var(--esp-4) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-5);
+}
+/* Le chemin : dessiné dans l'espace entre deux bulles, il serpente
+   une fois à gauche, une fois à droite */
+.acces > li { position: relative; }
+.acces > li + li::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 5rem;
+  height: var(--esp-5);
+  transform: translateX(-50%);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 64' preserveAspectRatio='none'%3E%3Cpath d='M40 6C2 22 78 40 40 58' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-dasharray='0 11'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+.acces > li:nth-child(odd)::before { transform: translateX(-50%) scaleX(-1); }
+
+/* Grand écran : les bulles en zigzag (gauche, droite, gauche…), bien
+   décalées ; le chemin descend en diagonale d'une bulle à l'autre.
+   --decalage = largeur de la bande - largeur d'une bulle (24rem). Le
+   dessin du chemin est fait à la bonne largeur pour garder des points
+   ronds (un dessin étiré les ovaliserait). */
+@media (min-width: 768px) {
+  .section-acces .conteneur { max-width: 56rem; }
+  #acces-contenu { --decalage: 20rem; width: 100%; max-width: calc(24rem + var(--decalage)); }
+  #acces-contenu .acces > li { width: 24rem; margin-left: 0; margin-right: auto; }
+  #acces-contenu .acces > li:nth-child(even) { margin-left: auto; margin-right: 0; }
+
+  .acces > li + li::before {
+    left: calc(50% - var(--decalage));
+    width: var(--decalage);
+    transform: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 64' preserveAspectRatio='none'%3E%3Cpath d='M12 6C10 46 310 18 308 58' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-dasharray='0 11'/%3E%3C/svg%3E");
+  }
+  /* bulle à gauche : le chemin vient de la droite */
+  .acces > li:nth-child(odd)::before { left: 50%; transform: scaleX(-1); }
+}
+@media (min-width: 1024px) {
+  #acces-contenu { --decalage: 32rem; }
+  .acces > li + li::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 64' preserveAspectRatio='none'%3E%3Cpath d='M12 6C10 46 502 18 500 58' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-dasharray='0 11'/%3E%3C/svg%3E"); }
+}
+
+.acces-dessin .vignette { margin-inline: auto; }
+
+.lieu-adresse {
+  font-style: normal; /* <address> est en italique par défaut : jamais d'italique */
+  font-size: 1.125rem;
+  line-height: var(--lh-texte);
+}
+.section .bouton-clair {
+  border-color: var(--texte-clair);
+  color: var(--texte-clair);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
 /* ==================================================================
    Confirmation de venue (RSVP)
    ================================================================== */
-/* Fond abricot, le même que le remplissage du bouton « Répondre à
-   l'invitation » : texte en olive profond, contour de focus olive profond */
-.section-rsvp { background: var(--fond-highlight); }
-.section-rsvp :focus-visible { outline-color: var(--texte); }
+/* Fond abricot brûlé, texte blanc */
+.section-rsvp { background: var(--fond-rsvp); --fond-section: var(--fond-rsvp); }
+
 
 .date-limite {
   padding: var(--esp-1) var(--esp-3);
   border-radius: var(--rayon-pilule);
-  background: var(--fond); /* crème : se détache sur la section abricot */
+  background: var(--fond); /* pastille crème : texte olive profond */
+  color: var(--texte);
   font-weight: 500;
   font-variant-numeric: tabular-nums lining-nums;
 }
@@ -327,10 +702,81 @@ html { scroll-behavior: smooth; }
   background: var(--fond);
 }
 
-.rsvp-secours { font-size: var(--fs-petit); }
-.rsvp-secours a {
-  display: inline-block;
-  padding: 0.75rem 0; /* cible tactile de 44 px */
-  color: var(--texte);
-  text-underline-offset: 0.2em;
+/* Masqué à l'écran, toujours lu par les lecteurs d'écran */
+.lecteur-ecran {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* ==================================================================
+   Navigation en bas de chaque section : section précédente · Menu · section suivante
+   ================================================================== */
+/* Pilules blanches compactes ; au survol, la vague monte en blanc et
+   le texte prend la couleur de la section */
+.nav-section {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--esp-1);
+  margin-top: var(--esp-5);
+}
+.section .nav-section .bouton {
+  min-height: 44px;
+  gap: 0.4em;
+  padding: 0.5rem 1rem;
+  border-color: var(--texte-clair);
+  color: var(--texte-clair);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+.section .nav-section .bouton::before,
+.section .bouton-clair::before { background: var(--texte-clair); }
+.section .nav-section .bouton:hover,
+.section .nav-section .bouton:focus-visible,
+.section .bouton-clair:hover,
+.section .bouton-clair:focus-visible { color: var(--fond-section); }
+
+.fleche {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (min-width: 768px) {
+  .nav-section { gap: var(--esp-2); }
+  .section .nav-section .bouton { padding-inline: 1.5rem; font-size: 0.8125rem; }
+}
+
+/* Téléphones : les noms de sections sont trop longs pour une seule
+   ligne, les boutons s'empilent (précédent, menu, suivant) */
+@media (max-width: 559px) {
+  .nav-section {
+    flex-direction: column;
+    align-items: center;
+    gap: var(--esp-1);
+  }
+  .section .nav-section .bouton { min-width: 13rem; }
+}
+
+/* Petits bouquets dans deux angles opposés de chaque section (05/12/2026),
+   mêmes fleurs que la prairie : scripts/generer-coins.py */
+.section {
+  --coin: 8rem;
+  background-image: url("../img/coin-haut.svg"), url("../img/coin-bas.svg");
+  background-repeat: no-repeat;
+  background-position: top left, bottom right;
+  background-size: var(--coin) var(--coin);
+}
+@media (min-width: 768px) {
+  .section { --coin: 13rem; }
 }

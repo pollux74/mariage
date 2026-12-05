@@ -25,7 +25,7 @@ const SITE = {
   date: "2027-06-12",
 
   // Heure de la cérémonie, au format HH:MM (heure de Paris)
-  heureCeremonie: "À COMPLÉTER",
+  heureCeremonie: "15:00",
 
   // Lieu affiché sur l'accueil, avant la ville. Mettre "" pour le retirer.
   lieuAccueil: "Mas Nouveau",
@@ -36,21 +36,178 @@ const SITE = {
 
   // Message affiché sur l'accueil tant que le site est en préparation.
   // Mettre "" pour le retirer.
-  messageAccueil: "Les infos arrivent bientôt",
+  messageAccueil: "",
 
-  // --- Sections à venir (pas encore affichées) ----------------------
+  // Message affiché dans les sections Programme, Se loger et Y aller
+  // tant que leurs informations ne sont pas renseignées.
+  messageAVenir: "Les informations arrivent bientôt.",
 
-  // Liste de { heure: "14:30", titre: "", description: "", lieuId: "" }
-  programme: [],
+  // --- Sections Programme, Se loger, Y aller -------------------------
+
+  // Programme, jour par jour. Pour chaque jour :
+  //   jour   : texte affiché en titre (« Samedi 12 juin »)
+  //   lieu   : texte affiché sous le jour
+  //   etapes : liste de { heure: "HH:MM" (ou "" si pas d'heure), titre: "" }
+  programme: [
+    {
+      jour: "Vendredi 11 juin",
+      lieu: "Rousson (Gard)",
+      etapes: [
+        { heure: "15:00", titre: "Mariage à la mairie de Rousson" },
+      ],
+    },
+    {
+      jour: "Samedi 12 juin",
+      lieu: "Mas Nouveau",
+      etapes: [
+        { heure: "15:00", titre: "Cérémonie laïque" },
+        { heure: "16:30", titre: "Vin d'honneur" },
+        { heure: "21:00", titre: "Soirée" },
+      ],
+    },
+    {
+      jour: "Dimanche 13 juin",
+      lieu: "Mas Nouveau",
+      etapes: [
+        { heure: "", titre: "Brunch" },
+      ],
+    },
+  ],
 
   // Liste de { id: "", nom: "", type: "cérémonie" | "réception" |
-  //   "hébergement" | "parking", adresse: "", lat: 0, lng: 0, infos: "" }
-  lieux: [],
+  //   "hébergement" | "parking", adresse: "", lat: 0, lng: 0, infos: "",
+  //   lienCarte: "" }
+  // Les lieux sont affichés dans la section « Y aller », avec leur adresse
+  // et un bouton « Itinéraire » vers lienCarte.
+  // Dans l'adresse, \n passe à la ligne.
+  lieux: [
+    {
+      id: "mas-nouveau",
+      nom: "Le Mas Nouveau",
+      type: "À COMPLÉTER",
+      adresse: "Avenue Pierre Olivier\nLieu-dit Nouveau\n30450 Génolhac",
+      lat: 44.3458885,
+      lng: 3.9306348,
+      infos: "",
+      // Lien Google Maps du Mas
+      lienCarte: "https://maps.app.goo.gl/UzYnEj7mjBVkP1jn8",
+    },
+  ],
 
-  acces: "À COMPLÉTER",
+  // Rubriques de la section « Y aller », sous l'adresse du lieu.
+  // Liste de { titre: "", texte: "", lien: "", texteLien: "" }
+  // (lien et texteLien sont facultatifs)
+  acces: [
+    {
+      titre: "En train (TER)",
+      texte: "De Nîmes Centre jusqu'à Génolhac : 1 h 15.", // espaces insécables : « 1 h 15 » reste sur une ligne
+    },
+    {
+      titre: "Covoiturage",
+      texte: "Un tableur partagé pour proposer ou trouver une place en voiture.",
+      lien: "https://drive.proton.me/urls/EZEMSR9GZR#MAQ0TW6d5wjY",
+      texteLien: "Ouvrir le tableur",
+    },
+  ],
 
-  // Liste de { nom: "", type: "", distance: "", prix: "", lien: "", telephone: "" }
-  hebergements: [],
+  // Hébergements, affichés dans la section « Se loger ».
+  // Liste de { nom, lieu, adresse, description, distance, telephones: [],
+  //   mail, site, lienCarte } — tout est facultatif sauf nom.
+  hebergements: [
+    {
+      nom: "Gîte d'étape de Tourèves",
+      lieu: "Génolhac",
+      adresse: "Lieu-dit Tourèves, 30450 Génolhac",
+      description: "Gîte d'étape et chambres d'hôtes",
+      telephones: ["06 77 90 04 11"],
+      mail: "toureves.contact@gmail.com",
+      site: "https://gite-toureves.fr/",
+      lienCarte: "https://maps.app.goo.gl/6xvUD5jJuViyoCcJ9",
+    },
+    {
+      nom: "Le Temps des Cerises",
+      lieu: "Génolhac",
+      adresse: "14 avenue de la Libération, 30450 Génolhac",
+      description: "5 grandes chambres d'hôtes avec piscine",
+      distance: "3 km (7 min)",
+      telephones: ["06 47 14 89 96"],
+      mail: "letempsdescerisesgenolhac@gmail.com",
+      site: "https://letempsdescerises-genolhac.fr/",
+    },
+    {
+      nom: "Camping du Pont du Mas",
+      lieu: "Génolhac",
+      description: "Emplacements pour tente",
+      distance: "7 km (10 min)",
+      telephones: ["06 33 76 64 36"],
+      mail: "lepontdumas.camping@gmail.com",
+      site: "https://lepontdumas-camping.fr/",
+      lienCarte: "https://maps.app.goo.gl/7JdYCtTqLQnT7DXy9",
+    },
+    {
+      nom: "La Ribeyrette",
+      lieu: "Chamborigaud",
+      adresse: "45 rue de la Ribeyrette, 30530 Chamborigaud",
+      description: "12 couchages en chambres d'hôtes, 16 couchages en gîte",
+      distance: "12 km (20 min)",
+      telephones: ["04 66 61 28 19"],
+      mail: "laribeyrette@wanadoo.fr",
+      site: "https://www.laribeyrette.com/fr",
+    },
+    {
+      nom: "La Donzelenche",
+      lieu: "Vialas",
+      adresse: "3121 route du Luech, 48220 Vialas",
+      description: "Gîte et chambres d'hôtes",
+      distance: "10 km (18 min)",
+      telephones: ["04 66 41 08 23"],
+      mail: "mas@donzelenche.com",
+      site: "https://www.donzelenche.com/fr/",
+    },
+    {
+      nom: "Hôtel Lou Cante Perdrix",
+      lieu: "La Vernarède",
+      distance: "12 km (20 min)",
+      telephones: ["04 66 61 50 30"],
+      mail: "contact@canteperdrix.fr",
+      site: "https://canteperdrix.fr/",
+    },
+    {
+      nom: "Hébergements insolites",
+      description: "« Châtaigne », cabane perchée, yourte, tipis, bulles, chalet",
+      distance: "18 km (25 min)",
+      telephones: ["06 28 34 54 62"],
+      mail: "lemoulinduluech@gmail.com",
+      site: "https://www.campingcevennes-atypique.com/",
+    },
+    {
+      nom: "Le Mas des Vignes",
+      description: "Grand gîte rénové avec piscine naturelle",
+      distance: "7 km (12 min)",
+      telephones: ["06 73 23 04 45"],
+      site: "https://lheurevide.com/",
+    },
+    {
+      nom: "Camping la Châtaigneraie",
+      lieu: "Génolhac",
+      telephones: ["06 64 44 35 98", "04 66 61 44 29"],
+      mail: "sandrine.bares30@orange.fr",
+    },
+    {
+      nom: "Gîte du Jardin du Tomple",
+      description: "Gîte dans le jardin du Tomple, 14 + 2 personnes",
+      distance: "11 min",
+      telephones: ["04 66 61 19 49"],
+    },
+    {
+      nom: "Mas de l'Ayrolle",
+      description: "4 chambres, jacuzzi, jardin",
+      distance: "10 min",
+      telephones: ["06 81 95 98 69"],
+    },
+  ],
+
+  // --- Pas encore affichés ------------------------------------------
 
   dressCode: "À COMPLÉTER",
 
@@ -59,7 +216,7 @@ const SITE = {
   // « Répondre à l'invitation » restent cachés.
   rsvp: {
     // Lien public du formulaire Framaforms (https://framaforms.org/…)
-    urlFormulaire: "https://framaforms.org/confirmer-votre-venue-elsa-et-arthur-1795362740",
+    urlFormulaire: "https://framaforms.org/confirmer-votre-venue-1795362740",
     // Date limite de réponse, au format AAAA-MM-JJ
     dateLimite: "À COMPLÉTER",
   },
