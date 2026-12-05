@@ -198,14 +198,6 @@ const SITE = {
       site: "https://campinglachataigneraiedotfr.wordpress.com/",
     },
     {
-      nom: "Les Gîtes du Tomple",
-      adresse: "Le Tomple, 48320 Quézac",
-      description: "Gîte dans le jardin du Tomple, 14 + 2 personnes",
-      distance: "11 min",
-      telephones: ["07 86 87 07 44"],
-      site: "https://www.gitedutomple.com/",
-    },
-    {
       nom: "Mas de l'Ayrolle",
       description: "4 chambres, jacuzzi, jardin",
       distance: "10 min",
