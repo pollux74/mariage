@@ -54,7 +54,7 @@ const SITE = {
       jour: "Samedi 12 juin",
       lieu: "",
       etapes: [
-        { heure: "Début d'après-midi", titre: "Cérémonie laïque" },
+        { heure: "", titre: "Cérémonie laïque" },
         { heure: "", titre: "Vin d'honneur" },
         { heure: "", titre: "Soirée" },
       ],

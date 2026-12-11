@@ -107,7 +107,7 @@
     return +m[1] + " h" + (m[2] === "00" ? "" : " " + m[2]);
   }
 
-  // Programme jour par jour : une carte par jour, ses étapes en frise
+  // Programme jour par jour : une feuille par jour, ses étapes dessous
   function renderProgramme() {
     const zone = document.getElementById("programme-contenu");
     const jours = (SITE.programme || []).filter(function (j) { return j && connu(j.jour); });
@@ -116,7 +116,18 @@
     const liste = creer("ol", "jours");
     jours.forEach(function (j) {
       const li = creer("li", "jour");
-      li.append(creer("h3", "jour-titre", j.jour));
+      // « Samedi 12 juin » : le jour de la semaine en petites capitales,
+      // la date en grand dessous
+      const titre = creer("h3", "jour-titre");
+      const jour = j.jour.trim();
+      const espace = jour.indexOf(" ");
+      if (espace > 0) {
+        titre.append(creer("span", "jour-semaine", jour.slice(0, espace)), " ",
+          creer("span", "jour-date", jour.slice(espace + 1)));
+      } else {
+        titre.append(creer("span", "jour-date", jour));
+      }
+      li.append(titre);
       if (connu(j.lieu)) li.append(creer("p", "jour-lieu", j.lieu));
       const etapes = creer("ul", "frise");
       (j.etapes || []).filter(function (e) { return e && connu(e.titre); }).forEach(function (e) {
