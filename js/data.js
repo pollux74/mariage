@@ -47,27 +47,21 @@ const SITE = {
   // Programme, jour par jour. Pour chaque jour :
   //   jour   : texte affiché en titre (« Samedi 12 juin »)
   //   lieu   : texte affiché sous le jour
-  //   etapes : liste de { heure: "HH:MM" (ou "" si pas d'heure), titre: "" }
+  //   etapes : liste de { heure: "HH:MM", un texte (« Début d'après-midi »)
+  //            ou "" si pas d'heure, titre: "" }
   programme: [
     {
-      jour: "Vendredi 11 juin",
-      lieu: "Rousson (Gard)",
-      etapes: [
-        { heure: "15:00", titre: "Mariage à la mairie de Rousson" },
-      ],
-    },
-    {
       jour: "Samedi 12 juin",
-      lieu: "Mas Nouveau",
+      lieu: "",
       etapes: [
-        { heure: "15:00", titre: "Cérémonie laïque" },
-        { heure: "16:30", titre: "Vin d'honneur" },
-        { heure: "21:00", titre: "Soirée" },
+        { heure: "Début d'après-midi", titre: "Cérémonie laïque" },
+        { heure: "", titre: "Vin d'honneur" },
+        { heure: "", titre: "Soirée" },
       ],
     },
     {
       jour: "Dimanche 13 juin",
-      lieu: "Mas Nouveau",
+      lieu: "",
       etapes: [
         { heure: "", titre: "Brunch" },
       ],
@@ -93,6 +87,10 @@ const SITE = {
       lienCarte: "https://maps.app.goo.gl/UzYnEj7mjBVkP1jn8",
     },
   ],
+
+  // Zoom de la carte de « Y aller » (plus grand = plus près).
+  // La carte place un marqueur sur chaque lieu dont lat et lng sont remplis.
+  zoomCarte: 12,
 
   // Rubriques de la section « Y aller », sous l'adresse du lieu.
   // Liste de { titre: "", texte: "", lien: "", texteLien: "" }

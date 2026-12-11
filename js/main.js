@@ -126,6 +126,9 @@
           const t = creer("time", "frise-heure", heure);
           t.dateTime = e.heure;
           et.append(t);
+        } else if (connu(e.heure)) {
+          // Texte libre à la place d'une heure (« Début d'après-midi »)
+          et.append(creer("span", "frise-heure", e.heure.trim()));
         }
         et.append(creer("span", "frise-titre", e.titre));
         etapes.append(et);
@@ -254,6 +257,20 @@
       ul.append(bloc);
     });
 
+    // Puis la carte (Leaflet), pour les lieux dont lat et lng sont connus
+    const places = lieux.filter(function (l) {
+      return Number.isFinite(l.lat) && Number.isFinite(l.lng) && (l.lat || l.lng);
+    });
+    if (places.length) {
+      const etape = creer("li", "acces-carte");
+      const carte = creer("div", "carte");
+      carte.setAttribute("role", "region");
+      carte.setAttribute("aria-label", "Carte : " + places.map(function (l) { return l.nom; }).join(", "));
+      etape.append(carte);
+      ul.append(etape);
+      chargerCarteQuandVisible(carte, places);
+    }
+
     // Au bout du chemin : le dessin du Mas Nouveau
     const fin = creer("li", "acces-dessin");
     const img = creer("img", "vignette");
@@ -266,6 +283,54 @@
     ul.append(fin);
 
     zone.append(ul);
+  }
+
+  // Carte Leaflet (copiée dans vendor/leaflet, fonds OpenStreetMap).
+  // Rien n'est chargé (ni Leaflet, ni les fonds de carte) tant que
+  // l'invité n'approche pas de la carte en faisant défiler la page.
+  function chargerCarteQuandVisible(conteneur, places) {
+    function charger() {
+      const css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = "vendor/leaflet/leaflet.css";
+      document.head.append(css);
+      const js = document.createElement("script");
+      js.src = "vendor/leaflet/leaflet.js";
+      js.onload = function () { dessinerCarte(conteneur, places); };
+      document.head.append(js);
+    }
+    if (!("IntersectionObserver" in window)) return charger();
+    const obs = new IntersectionObserver(function (entrees) {
+      if (entrees.some(function (e) { return e.isIntersecting; })) {
+        obs.disconnect();
+        charger();
+      }
+    }, { rootMargin: "400px 0px" });
+    obs.observe(conteneur);
+  }
+
+  function dessinerCarte(conteneur, places) {
+    const L = window.L;
+    if (!L) return;
+    const carte = L.map(conteneur, {
+      scrollWheelZoom: false,       // la molette fait défiler la page, pas la carte
+      dragging: !L.Browser.mobile,  // sur téléphone, un doigt fait défiler la page
+    });
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(carte);
+
+    // Marqueur corail cerclé d'olive profond, nom du lieu toujours affiché
+    const points = places.map(function (l) {
+      L.circleMarker([l.lat, l.lng], {
+        radius: 10, weight: 3, color: "#3A3818", fillColor: "#F09367", fillOpacity: 1,
+      }).addTo(carte).bindTooltip(l.nom, { permanent: true, direction: "top", offset: [0, -10] });
+      return [l.lat, l.lng];
+    });
+    const zoom = Number.isFinite(SITE.zoomCarte) ? SITE.zoomCarte : 12;
+    if (points.length === 1) carte.setView(points[0], zoom);
+    else carte.fitBounds(points, { padding: [40, 40] });
   }
 
   // Petite flèche (vers le haut ou le bas) dessinée en SVG

@@ -428,7 +428,9 @@ html { scroll-behavior: smooth; }
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
-/* Trait corail sous la date (comme le séparateur de l'accueil) */
+/* Trait corail sous la date, ou sous le lieu s'il y en a un
+   (comme le séparateur de l'accueil) */
+.jour-titre:not(:has(+ .jour-lieu))::after,
 .jour-lieu::after {
   content: "";
   display: block;
@@ -658,6 +660,27 @@ html { scroll-behavior: smooth; }
 }
 
 .acces-dessin .vignette { margin-inline: auto; }
+
+/* Carte Leaflet : même cadre blanc que le dessin */
+.carte {
+  width: 100%;
+  max-width: 26rem;
+  aspect-ratio: 4 / 3;
+  margin-inline: auto;
+  border: 6px solid var(--c-blanc);
+  border-radius: var(--rayon-petit);
+  background: var(--fond);
+  color: var(--texte);
+}
+.section .carte.leaflet-container { font-family: var(--font-texte); font-size: var(--fs-petit); }
+.section .carte a { color: var(--lien); }
+.section .carte :focus-visible,
+.section .carte.leaflet-container:focus-visible { outline-color: var(--c-olive-profond); }
+.carte .leaflet-tooltip {
+  font-family: var(--font-texte);
+  font-weight: 600;
+  color: var(--texte);
+}
 
 .lieu-adresse {
   font-style: normal; /* <address> est en italique par défaut : jamais d'italique */
