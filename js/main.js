@@ -217,8 +217,7 @@
   function renderAcces() {
     const zone = document.getElementById("acces-contenu");
 
-    // Un seul chemin : train, covoiturage… puis le lieu, puis le dessin
-    // du Mas Nouveau tout au bout
+    // Un seul chemin : train, covoiturage… puis le lieu et sa carte
     const rubriques = (SITE.acces || []).filter(function (r) { return r && connu(r.titre); });
     const lieux = (SITE.lieux || []).filter(function (l) { return l && connu(l.nom); });
     if (!rubriques.length && !lieux.length) return aVenir(zone);
@@ -271,17 +270,16 @@
       chargerCarteQuandVisible(carte, places);
     }
 
-    // Au bout du chemin : le dessin du Mas Nouveau
-    const fin = creer("li", "acces-dessin");
-    const img = creer("img", "vignette");
-    img.src = "img/accueil-mas-nouveau-dessin.webp";
-    img.width = 1600;
-    img.height = 406;
-    img.loading = "lazy";
-    img.alt = "Dessin du Mas Nouveau vu du ciel, avec ses toits de tuiles, sa terrasse et ses jardins";
-    fin.append(img);
-    ul.append(fin);
+    zone.append(ul);
+  }
 
+  // Informations : une ligne par information, séparées par un trait corail
+  function renderInfos() {
+    const zone = document.getElementById("infos-contenu");
+    const lignes = (SITE.informations || []).filter(connu);
+    if (!lignes.length) return aVenir(zone);
+    const ul = creer("ul", "infos");
+    lignes.forEach(function (texte) { ul.append(creer("li", null, texte)); });
     zone.append(ul);
   }
 
@@ -333,61 +331,78 @@
     else carte.fitBounds(points, { padding: [40, 40] });
   }
 
-  // Petite flèche (vers le haut ou le bas) dessinée en SVG
-  function fleche(versLeBas) {
-    const ns = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", "0 0 16 16");
-    svg.setAttribute("aria-hidden", "true");
-    svg.setAttribute("focusable", "false");
-    svg.setAttribute("class", "fleche");
-    const trait = document.createElementNS(ns, "path");
-    trait.setAttribute("d", versLeBas ? "M3 6l5 5 5-5" : "M3 10l5-5 5 5");
-    svg.append(trait);
-    return svg;
-  }
+  // Barre du haut : une pastille de la couleur de la section en cours
+  // glisse sous son lien pendant le défilement. Sur l'accueil, aucune
+  // pastille. Une ombre légère apparaît dès que la page a défilé.
+  function animerBarre() {
+    const barre = document.getElementById("barre");
+    const pastille = barre && barre.querySelector(".barre-pastille");
+    if (!pastille) return;
 
-  // En bas de chaque section : « Précédent · Menu · Suivant ».
-  // L'ordre et les noms viennent des boutons de l'accueil ; une section
-  // cachée (formulaire sans lien) est sautée.
-  function renderNavSections() {
-    const volets = Array.prototype.filter.call(
-      document.querySelectorAll(".volets a[href^='#']"),
+    const liens = Array.prototype.filter.call(
+      barre.querySelectorAll(".barre-lien"),
       function (a) { return !a.hidden; }
-    ).map(function (a) {
-      return { section: document.querySelector(a.getAttribute("href")), nom: a.textContent.trim() };
-    }).filter(function (v) { return v.section && !v.section.hidden; });
+    );
+    let actif = null;
+    let premierPlacement = true;
 
-    volets.forEach(function (v, i) {
-      const nav = creer("nav", "nav-section");
-      nav.setAttribute("aria-label", "Navigation entre les sections");
+    function placer() {
+      if (!actif) {
+        pastille.classList.remove("visible");
+        return;
+      }
+      if (premierPlacement) {
+        // Apparaît sur place, sans glisser depuis la gauche
+        pastille.classList.add("sans-transition");
+        void pastille.offsetWidth;
+      }
+      pastille.style.setProperty("--pastille-x", actif.offsetLeft + "px");
+      pastille.style.setProperty("--pastille-l", actif.offsetWidth + "px");
+      pastille.style.setProperty("--pastille-c", getComputedStyle(actif).getPropertyValue("--couleur-lien"));
+      if (premierPlacement) {
+        void pastille.offsetWidth;
+        pastille.classList.remove("sans-transition");
+        premierPlacement = false;
+      }
+      pastille.classList.add("visible");
+    }
 
-      function lien(cible, texte, label, classe) {
-        const a = creer("a", "bouton " + classe);
-        a.href = "#" + cible;
-        if (label) a.setAttribute("aria-label", label);
-        a.append(texte);
-        return a;
-      }
+    function activer(lien) {
+      if (lien === actif) return;
+      if (actif) actif.removeAttribute("aria-current");
+      actif = lien;
+      if (actif) actif.setAttribute("aria-current", "location");
+      else premierPlacement = true;
+      placer();
+    }
 
-      const prec = volets[i - 1];
-      const suiv = volets[i + 1];
-      if (prec) {
-        const a = lien(prec.section.id, prec.nom, "Section précédente : " + prec.nom, "nav-prec");
-        a.prepend(fleche(false));
-        nav.append(a);
-      }
-      nav.append(lien("accueil", "Menu", null, "nav-menu"));
-      if (suiv) {
-        const a = lien(suiv.section.id, suiv.nom, "Section suivante : " + suiv.nom, "nav-suiv");
-        a.append(fleche(true));
-        nav.append(a);
-      }
-      v.section.append(nav);
-    });
+    // La section qui croise le milieu de l'écran est la section en cours
+    if ("IntersectionObserver" in window) {
+      const parSection = new Map();
+      liens.forEach(function (a) {
+        const section = document.querySelector(a.getAttribute("href"));
+        if (section && !section.hidden) parSection.set(section, a);
+      });
+      const accueil = document.getElementById("accueil");
+      const observateur = new IntersectionObserver(function (entrees) {
+        entrees.forEach(function (entree) {
+          if (entree.isIntersecting) activer(parSection.get(entree.target) || null);
+        });
+      }, { rootMargin: "-45% 0px -55% 0px" });
+      if (accueil) observateur.observe(accueil);
+      parSection.forEach(function (_, section) { observateur.observe(section); });
+    }
+
+    window.addEventListener("resize", placer);
+    // Les polices changent la largeur des mots : replacer une fois chargées
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(placer);
+
+    function ombre() { barre.classList.toggle("defilee", window.scrollY > 8); }
+    window.addEventListener("scroll", ombre, { passive: true });
+    ombre();
   }
 
-  // Volets : chaque bouton de l'accueil fait défiler jusqu'à sa section
+  // Barre : chaque lien fait défiler jusqu'à sa section
   // (défilement fluide en CSS), puis le contenu de la section « pousse »
   // vers le haut en apparaissant. Les sections font aussi cette entrée
   // la première fois qu'on les atteint en faisant défiler la page.
@@ -409,7 +424,7 @@
     contenus.forEach(function (c) { observateur.observe(c); });
 
     // Rejoue l'entrée quand on clique un bouton, une fois le défilement fini
-    document.querySelectorAll('.volets a[href^="#"], .nav-section a[href^="#"]').forEach(function (bouton) {
+    document.querySelectorAll('.barre a[href^="#"]').forEach(function (bouton) {
       bouton.addEventListener("click", function () {
         const section = document.querySelector(bouton.getAttribute("href"));
         const contenu = section && section.querySelector(".conteneur");
@@ -490,7 +505,8 @@
   renderRsvp();
   renderLogement();
   renderAcces();
-  renderNavSections();
+  renderInfos();
   animerBoutons();
   animerVolets();
+  animerBarre();
 })();

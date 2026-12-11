@@ -203,6 +203,12 @@ const SITE = {
     },
   ],
 
+  // Section « Informations » : une ligne par information (texte libre)
+  informations: [
+    "La capacité d'accueil limitée du Mas nous contraint à organiser un mariage sans enfants, à l'exception des nourrissons allaités.",
+    "N'hésitez pas à nous contacter si vous avez des questions.",
+  ],
+
   // --- Pas encore affichés ------------------------------------------
 
   dressCode: "À COMPLÉTER",

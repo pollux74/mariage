@@ -60,6 +60,7 @@
   --fond-rsvp:      var(--c-abricot-brule);
   --fond-logement:  var(--c-prune);
   --fond-acces:     var(--c-terracotta-fonce);
+  --fond-infos:     var(--c-olive); /* blanc 5,9:1 (11/12/2026) */
   --texte-clair:    var(--c-blanc);
 
   /* Typographie */
@@ -87,6 +88,7 @@
   --rayon-petit: 0.5rem;
   --rayon:       1rem;
   --rayon-pilule: 999px;
+  --h-barre: 3.5rem; /* hauteur de la barre de navigation */
 }
 
 /* ==================================================================
@@ -136,10 +138,10 @@ p { margin: 0; max-width: 65ch; }
 /* ==================================================================
    Accueil
    ================================================================== */
-/* Bande blanche plein écran : le cadre des prénoms, puis les 4 volets */
+/* Bande blanche plein écran (sous la barre) : le cadre des prénoms */
 .accueil {
-  min-height: 100vh;
-  min-height: 100svh;
+  min-height: calc(100vh - var(--h-barre));
+  min-height: calc(100svh - var(--h-barre));
   display: flex;
   flex-direction: column;
   background: var(--fond-accueil);
@@ -192,6 +194,17 @@ p { margin: 0; max-width: 65ch; }
 @media (min-width: 768px) {
   .prairie { width: min(165%, 100vw); bottom: -3rem; }
 }
+
+/* Bande du dessin du Mas Nouveau, tout en haut de la page (juste sous
+   la barre), bords nets ; l'encadré se centre dans l'espace restant */
+.accueil-contenu:has(.accueil-bande) { justify-content: flex-start; padding-top: var(--esp-2); }
+.accueil-bande {
+  display: block;
+  width: 100%;
+  max-width: 44rem;
+  height: auto;
+}
+.accueil-bande + .cadre-fleuri { margin-block: auto; }
 
 .prenoms {
   font-family: var(--font-prenoms);
@@ -290,51 +303,156 @@ p { margin: 0; max-width: 65ch; }
   }
 }
 
-/* Les 4 volets de l'accueil : empilés sur téléphone, 2 × 2 sur
-   tablette, sur une ligne sur grand écran */
-.volets {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--esp-2);
-  width: 100%;
-  max-width: 22rem;
-  margin-top: var(--esp-2);
+/* ==================================================================
+   Barre de navigation fixée en haut (11/12/2026)
+   ================================================================== */
+/* Blanc translucide et flou ; une pastille de la couleur de la section
+   en cours glisse d'un lien à l'autre (main.js, animerBarre) */
+.barre {
+  position: sticky;
+  top: 0;
+  z-index: 1100; /* au-dessus des contrôles de la carte Leaflet (1000) */
+  display: flex;
+  justify-content: center;
+  height: var(--h-barre);
+  padding-inline: var(--esp-1);
+  background: rgb(255 255 255 / 0.88);
+  -webkit-backdrop-filter: saturate(1.4) blur(12px);
+  backdrop-filter: saturate(1.4) blur(12px);
+  border-bottom: 1px solid rgb(58 56 24 / 0.08);
+  transition: box-shadow 0.3s ease;
 }
-.volets .bouton {
-  padding-inline: var(--esp-3);
-  font-size: var(--fs-petit);
-  letter-spacing: 0.14em;
-  text-align: center;
-}
-/* Au repos, les boutons sont transparents ; au survol, la vague monte
-   dans la couleur de leur section (texte crème sur l'olive) */
-.volets .bouton { transition: color 0.3s ease; }
-.volets .bouton::before { background: var(--bouton-fond); }
-.volets .bouton:hover,
-.volets .bouton:focus-visible { color: var(--texte-clair); }
-.volets .vers-programme { --bouton-fond: var(--fond-programme); }
-.volets .vers-rsvp      { --bouton-fond: var(--fond-rsvp); }
-.volets .vers-logement  { --bouton-fond: var(--fond-logement); }
-.volets .vers-acces     { --bouton-fond: var(--fond-acces); }
+.barre.defilee { box-shadow: 0 6px 20px -12px rgb(58 56 24 / 0.45); }
 
-@media (min-width: 720px) {
-  .volets {
-    grid-template-columns: 1fr 1fr;
-    max-width: 42rem;
-  }
+.barre-nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 44rem;
 }
-@media (min-width: 1100px) {
-  .volets {
-    display: flex;
-    justify-content: center;
-    max-width: none;
-  }
+
+.barre-lien {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 0.5rem;
+  border-radius: var(--rayon-pilule);
+  color: var(--texte);
+  font-family: var(--font-texte);
+  font-size: var(--fs-petit);
+  font-weight: 500;
+  line-height: 1.1;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.35s ease, transform 0.25s ease;
+}
+/* Survol : petit point de la couleur de la section sous le mot */
+.barre-lien::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--couleur-lien);
+  transform: scale(0);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.barre-lien:hover { transform: translateY(-1px); }
+.barre-lien:hover::after,
+.barre-lien:focus-visible::after { transform: scale(1); }
+.barre-lien[aria-current]::after { transform: scale(0); }
+.barre-lien[aria-current] { color: var(--texte-clair); transform: none; }
+.barre-lien:focus-visible { outline: 2px solid var(--c-olive-profond); outline-offset: 2px; }
+
+.vers-programme { --couleur-lien: var(--fond-programme); }
+.vers-rsvp      { --couleur-lien: var(--fond-rsvp); }
+.vers-logement  { --couleur-lien: var(--fond-logement); }
+.vers-acces     { --couleur-lien: var(--fond-acces); }
+.vers-infos     { --couleur-lien: var(--fond-infos); }
+
+/* Maison, à gauche : remonte en haut de la page */
+.barre-maison {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 0.25rem;
+  border-radius: 50%;
+  color: var(--texte);
+  transition: color 0.25s ease, background-color 0.25s ease, transform 0.25s ease;
+}
+.barre-maison:hover { color: var(--titre); background: rgb(58 56 24 / 0.06); transform: translateY(-1px); }
+.barre-maison:focus-visible { outline: 2px solid var(--c-olive-profond); outline-offset: 2px; }
+
+/* Pastille : placée et colorée par main.js */
+.barre-pastille {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--pastille-l, 0px);
+  height: 2.5rem;
+  margin-top: -1.25rem;
+  border-radius: var(--rayon-pilule);
+  background: var(--pastille-c, var(--fond-programme));
+  opacity: 0;
+  transform: translateX(var(--pastille-x, 0px)) scale(0.8);
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.45s ease,
+    opacity 0.3s ease;
+}
+.barre-pastille.visible {
+  opacity: 1;
+  transform: translateX(var(--pastille-x, 0px)) scale(1);
+}
+/* Premier placement : sans glissement depuis la gauche */
+.barre-pastille.sans-transition { transition: none; }
+
+/* Noms courts sur téléphone ; le nom complet reste lu par les lecteurs d'écran */
+.barre-lien .long {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (min-width: 768px) {
+  .barre-lien { flex: 0 1 auto; padding-inline: 1.25rem; }
+  .barre-nav { justify-content: center; gap: var(--esp-1); }
+  .barre-lien .long { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .barre-lien .court { display: none; }
+}
+@media (max-width: 380px) {
+  .barre-lien { padding-inline: 0.125rem; font-size: 0.8125rem; }
+  .barre-maison { width: 36px; margin-right: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .barre-lien,
+  .barre-lien::after,
+  .barre-pastille { transition: none; }
+  .barre-lien:hover,
+  .barre-maison:hover { transform: none; }
 }
 
 /* ==================================================================
    Sections (communes)
    ================================================================== */
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--h-barre); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .bouton::before { transition: none; }
@@ -355,14 +473,14 @@ html { scroll-behavior: smooth; }
 /* Chaque section occupe au moins tout l'écran, contenu centré verticalement */
 .section {
   color: var(--texte-clair);
-  min-height: 100vh;
-  min-height: 100svh;
+  min-height: calc(100vh - var(--h-barre));
+  min-height: calc(100svh - var(--h-barre));
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: var(--esp-5) var(--esp-2);
 }
-/* Le contenu reste centré, la barre de navigation descend tout en bas */
+/* Le contenu reste centré verticalement */
 .section > .conteneur { width: 100%; margin-block: auto; }
 /* Toutes les sections sont sur fond foncé : titres, liens et focus en blanc */
 .section h2,
@@ -481,20 +599,6 @@ html { scroll-behavior: smooth; }
 
 .conteneur-large { max-width: 64rem; }
 
-/* Vignette (au bout du chemin de « Y aller ») : le dessin recadré sur
-   le mas, dans un cadre blanc */
-.vignette {
-  display: block;
-  width: 100%;
-  max-width: 26rem;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  object-position: 52% 50%;
-  border: 6px solid var(--c-blanc);
-  border-radius: var(--rayon-petit);
-}
-
 /* Tableau des hébergements : filets fins, double trait en haut et en
    bas (comme le cadre de l'accueil), une ligne par lieu */
 .logement-liste { width: 100%; }
@@ -570,12 +674,33 @@ html { scroll-behavior: smooth; }
 }
 
 /* ==================================================================
+   Informations (bande olive)
+   ================================================================== */
+.section-infos { background: var(--fond-infos); --fond-section: var(--fond-infos); }
+.infos {
+  list-style: none;
+  margin: var(--esp-4) auto 0;
+  padding: 0;
+  max-width: 36rem;
+  text-align: center;
+}
+/* Un petit trait corail entre deux informations */
+.infos li + li::before {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 2px;
+  margin: var(--esp-3) auto;
+  background: var(--accent);
+}
+
+/* ==================================================================
    Y aller (bande terracotta foncé)
    ================================================================== */
 .section-acces { background: var(--fond-acces); --fond-section: var(--fond-acces); }
 
 /* Train, covoiturage, puis le lieu : des bulles crème reliées par un
-   petit chemin en pointillés blancs, qui finit sur le dessin du mas */
+   petit chemin en pointillés blancs, qui finit sur la carte */
 .lieu,
 .acces-rubrique {
   display: flex;
@@ -659,8 +784,6 @@ html { scroll-behavior: smooth; }
   .acces > li + li::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 64' preserveAspectRatio='none'%3E%3Cpath d='M12 6C10 46 502 18 500 58' fill='none' stroke='%23fff' stroke-width='5' stroke-linecap='round' stroke-dasharray='0 11'/%3E%3C/svg%3E"); }
 }
 
-.acces-dessin .vignette { margin-inline: auto; }
-
 /* Carte Leaflet : même cadre blanc que le dessin */
 .carte {
   width: 100%;
@@ -735,61 +858,11 @@ html { scroll-behavior: smooth; }
   clip-path: inset(50%);
   white-space: nowrap;
 }
-/* ==================================================================
-   Navigation en bas de chaque section : section précédente · Menu · section suivante
-   ================================================================== */
-/* Pilules blanches compactes ; au survol, la vague monte en blanc et
-   le texte prend la couleur de la section */
-.nav-section {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: var(--esp-1);
-  margin-top: var(--esp-5);
-}
-.section .nav-section .bouton {
-  min-height: 44px;
-  gap: 0.4em;
-  padding: 0.5rem 1rem;
-  border-color: var(--texte-clair);
-  color: var(--texte-clair);
-  font-size: 0.75rem;
-  letter-spacing: 0.1em;
-  text-decoration: none;
-  transition: color 0.3s ease;
-}
-.section .nav-section .bouton::before,
+/* Bouton clair des sections (formulaire…) : au survol, la vague monte
+   en blanc et le texte prend la couleur de la section */
 .section .bouton-clair::before { background: var(--texte-clair); }
-.section .nav-section .bouton:hover,
-.section .nav-section .bouton:focus-visible,
 .section .bouton-clair:hover,
 .section .bouton-clair:focus-visible { color: var(--fond-section); }
-
-.fleche {
-  width: 1em;
-  height: 1em;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-@media (min-width: 768px) {
-  .nav-section { gap: var(--esp-2); }
-  .section .nav-section .bouton { padding-inline: 1.5rem; font-size: 0.8125rem; }
-}
-
-/* Téléphones : les noms de sections sont trop longs pour une seule
-   ligne, les boutons s'empilent (précédent, menu, suivant) */
-@media (max-width: 559px) {
-  .nav-section {
-    flex-direction: column;
-    align-items: center;
-    gap: var(--esp-1);
-  }
-  .section .nav-section .bouton { min-width: 13rem; }
-}
 
 /* Petits bouquets dans deux angles opposés de chaque section (05/12/2026),
    mêmes fleurs que la prairie : scripts/generer-coins.py */

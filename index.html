@@ -17,9 +17,32 @@
   <script src="js/main.js" defer></script>
 </head>
 <body>
+  <!-- Barre de navigation fixée en haut de l'écran. La pastille glisse
+       sous le lien de la section en cours (js/main.js, animerBarre).
+       Sur téléphone, les noms courts remplacent les noms complets. -->
+  <header class="barre" id="barre">
+    <nav class="barre-nav" aria-label="Sections du site">
+      <!-- Maison : remonte tout en haut de la page -->
+      <a class="barre-maison" href="#accueil" aria-label="Accueil, haut de la page" title="Haut de la page">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <path d="M3.5 11 12 4l8.5 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5.5 9.5V20h4.5v-5.5h4V20h4.5V9.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <span class="barre-pastille" aria-hidden="true"></span>
+      <a class="barre-lien vers-programme" href="#programme"><span class="long">Le programme</span><span class="court" aria-hidden="true">Programme</span></a>
+      <a class="barre-lien vers-rsvp" id="bouton-rsvp" href="#rsvp" hidden><span class="long">Répondre à l’invitation</span><span class="court" aria-hidden="true">Répondre</span></a>
+      <a class="barre-lien vers-logement" href="#se-loger"><span class="long">Se loger</span><span class="court" aria-hidden="true">Se loger</span></a>
+      <a class="barre-lien vers-acces" href="#y-aller"><span class="long">Y aller</span><span class="court" aria-hidden="true">Y aller</span></a>
+      <a class="barre-lien vers-infos" href="#informations"><span class="long">Informations</span><span class="court" aria-hidden="true">Infos</span></a>
+    </nav>
+  </header>
   <main>
     <section id="accueil" class="accueil" aria-labelledby="prenoms">
       <div class="accueil-contenu">
+        <!-- Bande : le dessin du Mas Nouveau, au-dessus de l'encadré -->
+        <img class="accueil-bande" src="img/mas-nouveau-bande.webp" width="1600" height="552"
+             alt="Dessin du Mas Nouveau vu du ciel : bâtiments en pierre aux toits de tuiles, terrasse, cyprès et jardins">
         <!-- Encadré en trait fin, des prénoms jusqu'à la ville,
              avec une prairie de fleurs qui pousse au pied -->
         <div class="cadre-fleuri">
@@ -35,14 +58,6 @@
         <img class="prairie" src="img/prairie.svg" width="1200" height="320" alt="">
         </div>
         <p class="message" id="message" hidden></p>
-
-        <!-- Les 4 volets, dans l'ordre de la page -->
-        <nav class="volets" aria-label="Sections du site">
-          <a class="bouton vers-programme" href="#programme">Le programme</a>
-          <a class="bouton vers-rsvp" id="bouton-rsvp" href="#rsvp" hidden>Répondre à l’invitation</a>
-          <a class="bouton vers-logement" href="#se-loger">Se loger</a>
-          <a class="bouton vers-acces" href="#y-aller">Y aller</a>
-        </nav>
 
         <noscript>
           <p class="message">Ce site a besoin de JavaScript pour afficher les informations du mariage. Activez-le dans votre navigateur, puis rechargez la page.</p>
@@ -82,6 +97,14 @@
       <div class="conteneur">
         <h2 id="titre-acces">Y aller</h2>
         <div id="acces-contenu"></div>
+      </div>
+    </section>
+
+    <!-- Informations pratiques : remplies depuis SITE.informations -->
+    <section id="informations" class="section section-infos" aria-labelledby="titre-infos">
+      <div class="conteneur">
+        <h2 id="titre-infos">Informations</h2>
+        <div id="infos-contenu"></div>
       </div>
     </section>
   </main>
