@@ -205,7 +205,7 @@ const SITE = {
 
   // Section « Informations » : une ligne par information (texte libre)
   informations: [
-    "La capacité d'accueil limitée du Mas nous contraint à organiser un mariage sans enfants, à l'exception des nourrissons allaités.",
+    "La capacité d'accueil du Mas Nouveau étant limitée, nous avons décidé de faire un mariage sans enfant.",
     "N'hésitez pas à nous contacter si vous avez des questions.",
   ],
 
